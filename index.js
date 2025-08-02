@@ -3,7 +3,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
-import config from './config.json' assert { type: 'json' };
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -42,4 +44,4 @@ client.on(Events.InteractionCreate, async interaction => {
   }
 });
 
-client.login(config.token);
+client.login(process.env.BOT_TOKEN);
