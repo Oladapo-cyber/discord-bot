@@ -2,6 +2,7 @@ import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { logToModChannel } from '../utils/logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,18 +48,17 @@ export default {
     record.reviewedAt = Date.now();
     saveSubmissions(submissions);
 
-    // DM the user
     try {
       await user.send(`❌ Your application has been denied. Reason: ${reason}`);
     } catch {
       // DMs are closed
     }
 
-    // Log it in mod channel
-    const modLog = await interaction.guild.channels.fetch(process.env.MOD_LOG_CHANNEL_ID);
-    if (modLog?.isTextBased()) {
-      await modLog.send(`❌ <@${user.id}>'s application was **denied** by ${interaction.user.tag}\n📝 Reason: ${reason}`);
-    }
+    //Used a reusable logger to keep code DRY
+    await logToModChannel(
+      interaction.guild,
+      `❌ <@${user.id}>'s application was **denied** by ${interaction.user.tag}\n📝 Reason: ${reason}`
+    );
 
     await interaction.reply({ content: `✅ Denied <@${user.id}>'s application.`, ephemeral: true });
   }

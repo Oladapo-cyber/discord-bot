@@ -2,6 +2,7 @@ import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { logToModChannel } from '../utils/logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,10 +50,11 @@ export default {
       // user may have DMs off
     }
 
-    const modLog = await interaction.guild.channels.fetch(process.env.MOD_LOG_CHANNEL_ID);
-    if (modLog?.isTextBased()) {
-      await modLog.send(`✅ Application for <@${user.id}> was approved by <@${interaction.user.id}>.`);
-    }
+    //Used a reusable logger to keep code DRY
+    await logToModChannel(
+      interaction.guild,
+      `✅ Application for <@${user.id}> was approved by <@${interaction.user.id}>.`
+    );
 
     await interaction.reply({ content: `✅ Approved <@${user.id}>.`, ephemeral: true });
   }
